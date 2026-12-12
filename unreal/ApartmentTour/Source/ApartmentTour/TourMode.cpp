@@ -14,6 +14,8 @@
 #include "Interfaces/IHttpResponse.h"
 #include "InputCoreTypes.h"
 #include "Engine/Canvas.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Materials/MaterialInterface.h"
 
@@ -23,7 +25,8 @@ const TCHAR* Names[]{TEXT("Прихожая"),TEXT("Кухня-гостиная"
 const TCHAR* Finishes[]{TEXT("light"),TEXT("wood"),TEXT("dark")};
 const TCHAR* Styles[]{TEXT("Светлая"),TEXT("Дерево"),TEXT("Графит")};
 const FLinearColor Palette[]{FLinearColor(.76,.72,.61), FLinearColor(.42,.20,.08), FLinearColor(.10,.12,.15)};
-const FVector Nodes[]{FVector(-275,-205,0),FVector(80,-205,0),FVector(45,145,0),FVector(-275,145,0)};
+const double ViewAngles[]{-97., -23., 42., 114.};
+const FVector Nodes[]{FVector(-275,-162,0),FVector(78,-169,0),FVector(18,93,0),FVector(-269,139,0)};
 }
 ATourMode::ATourMode(){ DefaultPawnClass = ATourPawn::StaticClass(); HUDClass=ATourHUD::StaticClass(); }
 ATourPawn::ATourPawn(){
@@ -49,67 +52,60 @@ UStaticMeshComponent* ATourPawn::Block(FVector Center,FVector Size,FLinearColor 
 void ATourPawn::BuildApartment(){
     auto* Scene=GetWorld()->SpawnActor<AActor>();
     Apartment=NewObject<USceneComponent>(Scene); Scene->SetRootComponent(Apartment); Apartment->RegisterComponent();
-    const FLinearColor Wall(.82,.78,.70), Oak(.36,.20,.10), Teal(.11,.30,.29), White(.87,.86,.80);
-    // Plan in centimetres: 900 x 700. Interior axes x=-150 and y=0.
+    // Четыре независимых покрытия. Смена материала одной комнаты не затрагивает остальные.
     Floors.Add(Block({-300,-175,-5},{300,350,10},Palette[0]));
     Floors.Add(Block({150,-175,-5},{600,350,10},Palette[0]));
     Floors.Add(Block({150,175,-5},{600,350,10},Palette[0]));
     Floors.Add(Block({-300,175,-5},{300,350,10},Palette[0]));
-    Block({0,0,285},{900,700,10},White);
-    Block({-450,0,140},{10,700,280},Wall); Block({450,0,140},{10,700,280},Wall);
-    Block({0,350,140},{900,10,280},Wall); Block({0,-350,140},{900,10,280},Wall);
-    for(double Y : {-300.,-45.,45.,300.}) Block({-150,Y,140},{10,90,280},Wall);
-    Block({-400,0,140},{100,10,280},Wall); Block({-180,0,140},{120,10,280},Wall);
-    Block({270,0,140},{360,10,280},Wall);
-    Block({365,-180,44},{70,290,88},Oak); Block({365,-180,91},{74,294,6},White);
-    Block({175,-300,24},{185,75,48},Teal); Block({175,-332,54},{185,12,60},Teal);
-    Block({230,200,22},{160,210,44},Oak); Block({230,200,50},{154,202,18},White);
-    Block({230,280,65},{105,38,12},Teal);
-    Block({-347,270,24},{145,70,48},White); Block({-347,270,49},{125,53,4},Teal);
-    Block({-397,-210,45},{56,130,90},Oak);
-    // Фасады кухни, фартук и латунные ручки.
-    const FLinearColor Brass(.48,.33,.13), Ink(.07,.10,.15), Glass(.43,.62,.75);
-    for(int I=0;I<5;I++){
-        double Y=-296.+58.*I;
-        Block({328,Y,44},{4,56,85},Teal);
-        Block({324,Y,75},{4,24,2},Brass);
-        Block({422,Y,201},{38,56,75},White);
-        Block({401,Y,171},{3,23,2},Brass);
+    const FString File = FPaths::ProjectContentDir() / TEXT("Tour/interior.csv");
+    TArray<FString> Rows;
+    if(!FFileHelper::LoadFileToStringArray(Rows,*File)){
+        Rejected=true; Notice=TEXT("Не найден файл Content/Tour/interior.csv");
+        return;
     }
-    Block({443,-180,126},{2,289,63},Glass);
-    Block({360,-110,95},{48,68,3},Ink);
-    Block({230,318,65},{170,9,130},Teal);
-    for(double X : {115.,345.}){
-        Block({X,288,31},{48,48,62},Oak);
-        Block({X,288,79},{5,5,34},Brass);
-        Block({X,288,105},{28,28,22},White);
+    UStaticMesh* Cylinder=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    UStaticMesh* Sphere=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    for(const FString& Row : Rows){
+        TArray<FString> Fields;
+        Row.ParseIntoArray(Fields,TEXT(","),false);
+        if(Fields.Num()!=16 || FCString::Atoi(*Fields[13])>=0)continue;
+        auto Value=[&Fields](int32 I){return FCString::Atod(*Fields[I]);};
+        const FVector Center(Value(1)*100,Value(2)*100,Value(3)*100);
+        const FVector Size(Value(4)*100,Value(5)*100,Value(6)*100);
+        FLinearColor Tint(Value(10),Value(11),Value(12));
+        if(Fields[14]==TEXT("11")) Tint*=4.f;
+        if(Fields[14]==TEXT("12")) Tint*=3.f;
+        auto* Part=Block(Center,Size,Tint);
+        if(Fields[0]==TEXT("cyl") && Cylinder)Part->SetStaticMesh(Cylinder);
+        if(Fields[0]==TEXT("orb") && Sphere)Part->SetStaticMesh(Sphere);
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Part->SetWorldRotation(FRotator(-FMath::RadiansToDegrees(Value(8)),
+                          FMath::RadiansToDegrees(Value(9)),-FMath::RadiansToDegrees(Value(7))));
     }
-    // Оконные рамы, плинтусы и зеркало.
-    for(double Y : {-343.,343.}){
-        Block({0,Y,6},{890,4,12},White);
-        Block({0,Y,270},{890,5,8},White);
+    const FLinearColor Joint(.15,.115,.08);
+    for(int I=1;I<28;I++) Block({0,-350.+25.*I,.02},{890,.12,.04},Joint);
+    for(double Y : {-172.,172.}){
+        auto* Window=NewObject<UPointLightComponent>(Scene);
+        Window->SetupAttachment(Apartment); Window->RegisterComponent();
+        Window->SetWorldLocation({385,Y,193});
+        Window->SetLightColor(FLinearColor(.91,.955,1.0));
+        Window->SetIntensity(3400); Window->SetAttenuationRadius(600);
+        Window->SetCastShadows(false);
     }
-    for(double X : {230.,-300.}){
-        Block({X,342,171},{126,5,132},Oak);
-        Block({X,338,171},{116,4,122},Glass);
-        Block({X,335,171},{4,3,121},White);
-        Block({X,335,185},{116,3,4},White);
-    }
-    Block({-441,-210,164},{5,105,118},Brass);
-    Block({-437,-210,164},{3,97,110},Glass);
     for(const FVector& P : Nodes){
         auto* Light=NewObject<UPointLightComponent>(Scene); Light->SetupAttachment(Apartment);
         Light->RegisterComponent(); Light->SetWorldLocation(P+FVector(25,15,244));
-        Light->SetIntensity(2600); Light->SetAttenuationRadius(650); Light->SetCastShadows(false);
+        Light->SetLightColor(FLinearColor(1.f,.88f,.72f)); Light->SetIntensity(2150); Light->SetAttenuationRadius(650); Light->SetCastShadows(false);
     }
     for(int32 I=0;I<3;++I){
         auto* Label=NewObject<UTextRenderComponent>(Scene); Label->SetupAttachment(Apartment);
-        Label->RegisterComponent(); Label->SetWorldSize(9); Label->SetHorizontalAlignment(EHTA_Center);
+        Label->RegisterComponent(); Label->SetWorldSize(6); Label->SetHorizontalAlignment(EHTA_Center);
         Label->SetTextRenderColor(FColor(255,235,170)); Signs.Add(Label);
     }
 }
 void ATourPawn::BeginPlay(){
     Super::BeginPlay(); BuildApartment();
+    if(Rejected)return;
     Camera->SetRelativeLocation(FVector(0,0,UHeadMountedDisplayFunctionLibrary::IsHeadMountedDisplayEnabled()?0:160));
     Session=FGuid::NewGuid().ToString(EGuidFormats::DigitsWithHyphensLower);
     BaseUrl=TEXT("http://127.0.0.1:8080"); FParse::Value(FCommandLine::Get(),TEXT("TourServer="),BaseUrl);
@@ -124,13 +120,13 @@ void ATourPawn::UpdateSigns(){
     const FVector P=Nodes[Room];
     const FString Captions[]{TEXT("NEXT ROOM"),FString::Printf(TEXT("FINISH %d / 3"),Finish[Room]+1),TEXT("END / CONTACT")};
     for(int32 I=0;I<3;++I){
-        const FVector At=P+FVector(115,(I-1)*65,168);
+        const FVector At=P+GetActorRotation().RotateVector(FVector(90,(I-1)*47,185));
         Signs[I]->SetWorldLocation(At); Signs[I]->SetWorldRotation((P+FVector(0,0,160)-At).Rotation());
         Signs[I]->SetText(FText::FromString(Captions[I]));
     }
 }
 void ATourPawn::Visit(int32 Index){
-    Room=Index; SetActorLocation(Nodes[Room]); SetActorRotation(FRotator(0,Room==3 ? 115. : (Room==2 ? 26. : 0.),0));
+    Room=Index; SetActorLocation(Nodes[Room]); SetActorRotation(FRotator(0,ViewAngles[Room],0));
     Camera->SetRelativeRotation(FRotator(-14,0,0)); UpdateSigns();
     Event(TEXT("ENTER_ROOM"),Rooms[Room],TEXT(""));
 }
@@ -193,11 +189,11 @@ void ATourHUD::DrawHUD(){
     if(!Canvas || !PlayerOwner || UHeadMountedDisplayFunctionLibrary::IsHeadMountedDisplayEnabled())return;
     const ATourPawn* P=Cast<ATourPawn>(PlayerOwner->GetPawn());
     if(!P)return;
-    const FLinearColor Ink(.018,.035,.063,.95), Ivory(.96,.92,.82), Gold(.71,.55,.31);
+    const FLinearColor Ink(.009,.009,.009,.76), Ivory(.99,.99,.99), Gold(.57,.53,.47);
     const float Width=Canvas->SizeX, Bottom=Canvas->SizeY-56.f;
-    DrawRect(Ink,0,0,Width,64);
-    DrawRect(Gold,0,63,Width,1);
-    DrawText(FString::Printf(TEXT("К–12     /     %s     •     %s"),Names[P->Room],Styles[P->Finish[P->Room]]),Ivory,24,19,GEngine->GetLargeFont(),1.f);
+    DrawRect(Ink,16,14,FMath::Min(Width-32.f,510.f),54);
+    DrawRect(Gold,16,14,3,54);
+    DrawText(FString::Printf(TEXT("К–12     /     %s     /     %s"),Names[P->Room],Styles[P->Finish[P->Room]]),Ivory,34,26,GEngine->GetLargeFont(),1.f);
     DrawRect(Ink,0,Bottom,Width,56);
     FString Help=TEXT("Tab   Следующая комната       F   Отделка пола       Enter   Завершить осмотр       Esc   Выход");
     if(P->Closed) Help=P->FormOpened ? TEXT("Форма обращения открыта в браузере.     Esc   Выход") : TEXT("Сохраняем осмотр…");
