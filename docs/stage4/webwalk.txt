@@ -1,0 +1,10 @@
+ apartment_id | seq | elapsed |     kind      | room_id | finish_id
+--------------+-----+---------+---------------+---------+-----------
+ K-12         |   1 |       0 | ENTER_ROOM    | hall    |
+ K-12         |   2 |       5 | ENTER_ROOM    | kitchen |
+ K-12         |   3 |       5 | SELECT_FINISH | kitchen | wood
+ K-12         |   4 |       5 | END           |         |
+ K-27         |   1 |       0 | ENTER_ROOM    | studio  |
+ K-27         |   2 |      13 | SELECT_FINISH | studio  | mineral
+ K-27         |   3 |      20 | END           |         |
+(7 rows)

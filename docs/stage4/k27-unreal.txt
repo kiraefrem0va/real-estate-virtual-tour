@@ -1,0 +1,26 @@
+12.12.2026. Контрольный запуск К-27 на Mac. Unreal Engine 5.8.
+ApartmentTourEditor Mac Development. Сборка завершена за 10,46 с.
+Проверены журнал клиента и view_event. Идентификаторы и контактные данные исключены.
+1 | 0 | ENTER_ROOM | hall27 | —
+2 | 18 | ENTER_ROOM | living27 | —
+3 | 22 | SELECT_FINISH | living27 | linen
+4 | 23 | SELECT_FINISH | living27 | mineral
+5 | 24 | SELECT_FINISH | living27 | basic
+6 | 25 | SELECT_FINISH | living27 | linen
+7 | 25 | SELECT_FINISH | living27 | mineral
+8 | 41 | ENTER_ROOM | balcony27 | —
+9 | 53 | ENTER_ROOM | living27 | —
+10 | 56 | ENTER_ROOM | hall27 | —
+11 | 59 | ENTER_ROOM | bath27 | —
+12 | 63 | ENTER_ROOM | hall27 | —
+13 | 66 | ENTER_ROOM | living27 | —
+14 | 67 | ENTER_ROOM | sleep27 | —
+15 | 69 | ENTER_ROOM | bath27 | —
+16 | 74 | ENTER_ROOM | balcony27 | —
+17 | 79 | END | — | —
+Кухня-гостиная | 27
+Прихожая | 24
+Балкон | 17
+Санузел | 9
+Спальная зона | 2
+После END в журнале клиента зарегистрирован LaunchURL для К-27 с номером сеанса.

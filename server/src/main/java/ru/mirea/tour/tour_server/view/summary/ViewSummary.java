@@ -63,8 +63,19 @@ public record ViewSummary(String appealId, String sessionId, long totalSeconds,
                 out.add("- " + catalog.roomName(f.getKey()) + ": " + catalog.finishName(f.getValue()));
             }
         }
-        out.add("Дольше всего находился в помещении: " + catalog.roomName(longestRoom())
-                + " (время — наблюдение, интерес уточняется в разговоре)");
+        List<String> leaders = new ArrayList<>();
+        for (RoomLine room : rooms) {
+            if (room.seconds() != rooms.get(0).seconds()) break;
+            leaders.add(catalog.roomName(room.roomId()));
+        }
+        if (totalSeconds == 0) {
+            out.add("Время осмотра меньше секунды или не измерено.");
+        } else if (leaders.size() == 1) {
+            out.add("Дольше всего находился в помещении: " + leaders.get(0)
+                    + " (время — наблюдение, интерес уточняется в разговоре)");
+        } else {
+            out.add("Одинаковое наибольшее время осмотра: " + String.join(", ", leaders));
+        }
         return out;
     }
 }

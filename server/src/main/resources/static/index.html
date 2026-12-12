@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Квартира К-12 · Бюро показов</title><link rel="stylesheet" href="/tour.css">
+</head><body>
+<main class="site">
+<section class="hero" id="home">
+  <img src="/views/living.jpg" alt="Окно во всю стену и диван в кухне-гостиной К-12" fetchpriority="high">
+  <header><a class="brand" href="/">Бюро показов</a>
+    <nav><a id="other" href="/?apt=K-27">Студия К-27 ↗</a><a href="#about">О квартире</a><a href="#gallery">Интерьеры</a><a href="#inquiry">Оставить обращение</a></nav>
+    <button class="pill" data-open="0" id="start">Начать тур <i>↗</i></button>
+  </header>
+  <div class="cover"><div class="headline"><h1>Квартира К-12.<br>Отдельная спальня</h1>
+   <p>Четыре помещения · Кухня с островом</p>
+  </div>
+  <div class="chooser" aria-label="Выбор квартиры">
+   <a href="/" id="choose12"><img src="/views/living.jpg" alt=""><span>Квартира К-12<small>Со спальней</small></span></a>
+   <a href="/?apt=K-27" id="choose27"><img src="/views/studio.jpg" alt=""><span>Студия К-27<small>С балконом</small></span></a>
+  </div></div>
+</section>
+<section id="tour" hidden>
+ <div class="stage">
+  <canvas id="canvas" tabindex="0" aria-label="Обзор на 360 градусов. Перетаскивайте мышью или используйте стрелки."></canvas>
+  <canvas id="walk" hidden tabindex="0" aria-label="Прогулка по квартире на WASD"></canvas>
+  <div class="overlay"><span id="room"></span><small>Потяните для обзора на 360°</small></div>
+  <button id="end" class="pill">Завершить осмотр <i>↗</i></button>
+  <div class="pan"><button id="mode">Ходьба · WASD</button><button aria-label="Посмотреть влево" id="left">←</button><button aria-label="Посмотреть вправо" id="right">→</button></div>
+ </div>
+ <div class="controls"><div><p>Помещение</p><div id="rooms"></div></div><div><p>Пол и стены</p><div id="finishes"></div></div></div>
+</section>
+<p id="alert" role="alert"></p>
+<section class="spread" id="about">
+ <div><h2>Планировка для жизни<br>вдвоём</h2><img class="photo large" src="/views/bedroom.jpg" alt="Спальня с реечной стеной и двумя подвесными светильниками"></div>
+ <div class="rightcol"><div class="pair"><img class="photo" src="/views/detail.jpg" alt="Фрагмент гостиной"><img class="photo" src="/views/kitchen.jpg" alt="Кухня с деревянными фасадами и островом"></div>
+ <div class="copy"><div><h3>О квартире</h3><p>Из прихожей можно пройти в кухню-гостиную. Остров отделяет место для готовки от зоны отдыха.</p></div><p>В спальне есть место для шкафа и двуспальной кровати. Санузел расположен рядом со входом.</p></div>
+ <button class="textlink" id="planBtn" aria-haspopup="dialog">Посмотреть планировку <span>↗</span></button></div>
+</section>
+<dialog id="plan"><form method="dialog"><button aria-label="Закрыть планировку">×</button></form><h2>Квартира К-12</h2><img src="/plan.svg" alt="План четырёх помещений квартиры"><p>Размеры модели по наружному контуру — 9 × 7 м.</p></dialog>
+<section id="gallery">
+ <div class="bar"><h2>Интерьеры квартиры</h2><div class="arrows"><small id="count" aria-live="polite"></small><button aria-label="Предыдущий интерьер" id="prev">←</button><button aria-label="Следующий интерьер" id="next">→</button></div></div>
+ <div id="cards"></div>
+</section>
+<section id="second"><a href="/?apt=K-27" id="alternative"><img src="/views/studio.jpg" alt="Студия К-27"><div><small>Другой тур</small><h2>Студия К-27 ↗</h2></div></a></section>
+<section id="inquiry">
+ <div><h2>Связаться с отделом продаж</h2><p id="context">Оставить обращение можно и без осмотра.</p></div>
+ <div><form id="contact"><label>Ваше имя<input name="name" required maxlength="100" autocomplete="off" placeholder="Например, Анна"></label><label>Телефон или электронная почта<input name="contact" required maxlength="160" autocomplete="off" placeholder="anna@example.test"></label>
+ <button class="pill dark">Отправить обращение <i>↗</i></button><small>Учебная форма. Используйте вымышленные контакты.</small></form><p role="status" id="feedback"></p></div>
+</section>
+<footer><a href="/" class="brand">Бюро показов</a><a href="/manager.html">Отдел продаж ↗</a></footer>
+</main><script type="module" src="/buyer.js"></script></body></html>

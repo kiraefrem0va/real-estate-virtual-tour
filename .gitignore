@@ -11,3 +11,5 @@ server/target/
 server/build/
 .idea/
 *.iml
+__pycache__/
+*.pyc

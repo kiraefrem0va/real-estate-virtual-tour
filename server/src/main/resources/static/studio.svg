@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 970 644">
+<title>Студия К-27. Вход снизу, панорамное окно справа</title>
+<rect width="970" height="644" rx="20" fill="#f3f6f3"/>
+<g transform="translate(30,28)">
+<path d="M0 0H760V560H0Z" fill="#fbf5eb"/>
+<path d="M0 0H215V235H0Z M760 140H900V420H760Z" fill="#d6e5e3"/>
+<g fill="#c6d6cc" stroke="#577875" stroke-width="2">
+<rect x="248" y="12" width="153" height="188" rx="9"/>
+<rect x="256" y="22" width="65" height="42" rx="6"/><rect x="329" y="22" width="65" height="42" rx="6"/>
+<path d="M248 85H401M248 167H401M445 0V139"/>
+<rect x="474" y="9" width="234" height="86" rx="12"/><path d="M484 37H698M591 37V95"/>
+<circle cx="598" cy="189" r="38"/><circle cx="629" cy="457" r="47"/>
+<rect x="222" y="490" width="333" height="66"/><rect x="7" y="344" width="50" height="196"/>
+<rect x="8" y="9" width="86" height="106"/><rect x="110" y="10" width="98" height="55"/>
+<ellipse cx="176" cy="192" rx="30" ry="22"/>
+</g>
+<g stroke="#203737" fill="none" stroke-width="8">
+<path d="M54 560H0V0H760V216M760 344V560H158M215 0V305M215 430V560M0 235H56M153 235H215"/>
+<path d="M760 140H900V420H760" stroke-width="5"/>
+<path d="M756 6V216M756 344V554" stroke="#55a0a9" stroke-width="12"/>
+</g>
+<g font-family="Helvetica,Arial" font-size="21" fill="#143d3c" text-anchor="middle">
+<text x="109" y="151">Санузел</text><text x="124" y="315">Прихожая</text>
+<text x="327" y="242">Спальная зона</text><text x="530" y="334">Кухня-гостиная</text>
+<text x="830" y="287">Балкон</text><text x="106" y="595">Вход ↑</text>
+</g></g></svg>
