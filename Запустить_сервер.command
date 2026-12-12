@@ -6,15 +6,17 @@ export PGCLIENTENCODING=UTF8
 export PGHOST=127.0.0.1 PGPORT=5432 PGUSER="${TOUR_DB_USER:-postgres}"
 export PGPASSWORD="${TOUR_DB_PASSWORD:-}"
 export TOUR_DB_URL=jdbc:postgresql://127.0.0.1:5432/tour_stage4_utf8
-if curl -sf --max-time 2 http://127.0.0.1:8080/api/statistics >/dev/null; then
- echo "Сервер уже работает. Откройте http://127.0.0.1:8080/manager.html"; exit 0
-fi
+export SERVER_PORT="${TOUR_PORT:-8080}"
+url="http://127.0.0.1:$SERVER_PORT"
 if ! pg_isready -q; then echo "Сначала запустите PostgreSQL на порту 5432."; exit 1; fi
 if [ "$(psql -XAt -d postgres -c "SELECT 1 FROM pg_database WHERE datname='tour_stage4_utf8'")" != 1 ]; then
  createdb -T template0 -E UTF8 --locale=C tour_stage4_utf8
 fi
 psql -X -v ON_ERROR_STOP=1 -d tour_stage4_utf8 -f db/01_schema.sql -f db/02_catalog.sql
-echo "После сообщения Started TourServerApplication откройте http://127.0.0.1:8080/manager.html"
+if curl -sf --max-time 2 "$url/api/statistics" >/dev/null; then
+ echo "Сервер уже работает. Откройте $url/manager.html"; exit 0
+fi
+echo "После сообщения Started TourServerApplication откройте $url/manager.html"
 echo "Оставьте это окно открытым. Остановка сервера — Ctrl+C."
 export JAVA_TOOL_OPTIONS="-Djava.net.preferIPv4Stack=true ${JAVA_TOOL_OPTIONS:-}"
 cp="target/tour-local:src/main/resources"

@@ -31,7 +31,10 @@ const TCHAR* StudioNames[]{TEXT("Мел"),TEXT("Лён"),TEXT("Камень")};
 const FLinearColor WallColors[]{FLinearColor(.79,.72,.62),FLinearColor(.58,.42,.29),FLinearColor(.27,.30,.34)};
 const FLinearColor StudioFloor[]{FLinearColor(.71,.69,.65), FLinearColor(.53,.43,.32), FLinearColor(.31,.31,.30)};
 const FLinearColor StudioWall[]{FLinearColor(.83,.82,.79), FLinearColor(.70,.61,.49), FLinearColor(.44,.46,.47)};
-const FVector StudioStart(-158,-54,0);
+const FVector StudioNodes[]{FVector(-266,-91,0),FVector(98,-53,0),FVector(2,48,0),FVector(-279,102,0),FVector(436,-38,0)};
+const TCHAR* StudioRooms[]{TEXT("hall27"),TEXT("living27"),TEXT("sleep27"),TEXT("bath27"),TEXT("balcony27")};
+const TCHAR* StudioLabels[]{TEXT("Прихожая"),TEXT("Кухня-гостиная"),TEXT("Спальная зона"),TEXT("Санузел"),TEXT("Балкон")};
+const double StudioAngles[]{0.,52.,111.,72.,16.};
 const FVector Nodes[]{FVector(-275,-162,0),FVector(78,-169,0),FVector(18,93,0),FVector(-269,139,0)};
 }
 ATourMode::ATourMode(){ DefaultPawnClass = ATourPawn::StaticClass(); HUDClass=ATourHUD::StaticClass(); }
@@ -58,9 +61,15 @@ UStaticMeshComponent* ATourPawn::Block(FVector Center,FVector Size,FLinearColor 
 void ATourPawn::BuildApartment(){
     auto* Scene=GetWorld()->SpawnActor<AActor>();
     Apartment=NewObject<USceneComponent>(Scene); Scene->SetRootComponent(Apartment); Apartment->RegisterComponent();
-    // Четыре независимых покрытия. Смена материала одной комнаты не затрагивает остальные.
+    // Независимые покрытия. Смена материала одной комнаты не затрагивает остальные.
     if(Studio){
-        Floors.Add(Block({0,0,-5},{600,460,10},StudioFloor[0]));
+        Floors.Add(Block({-272.5,-117.5,-5},{215,325,10},StudioFloor[0]));
+        Floors.Add(Block({222.5,0,-5},{315,560,10},StudioFloor[0]));
+        // Вторая часть Г-образного пола кухни меняется вместе с панелями этой же зоны.
+        Walls[1].Add(Block({-50,-127.5,-5},{230,305,10},StudioFloor[0]));
+        Floors.Add(Block({-50,152.5,-5},{230,255,10},StudioFloor[0]));
+        Floors.Add(Block({-272.5,162.5,-5},{215,235,10},StudioFloor[0]));
+        Floors.Add(Block({450,0,-5},{140,280,10},StudioFloor[0]));
     }else{
     Floors.Add(Block({-300,-175,-5},{300,350,10},Palette[0]));
     Floors.Add(Block({150,-175,-5},{600,350,10},Palette[0]));
@@ -84,6 +93,7 @@ void ATourPawn::BuildApartment(){
         const FVector Center(Value(1)*100,Value(2)*100,Value(3)*100);
         const FVector Size(Value(4)*100,Value(5)*100,Value(6)*100);
         FLinearColor Tint(Value(10),Value(11),Value(12));
+        if(Studio && Fields[14]==TEXT("21")) Tint*=3.f;
         if(Fields[14]==TEXT("11")) Tint*=4.f;
         if(Fields[14]==TEXT("12")) Tint*=3.f;
         auto* Part=Block(Center,Size,Tint);
@@ -104,9 +114,23 @@ void ATourPawn::BuildApartment(){
         Walls[Index].Add(Block(At,Size,Studio?StudioWall[0]:WallColors[0]));
     };
     if(Studio){
-        Panel(0,{0,224,140},{590,1,279});
-        Panel(0,{0,-224,140},{590,1,279});
-        Panel(0,{-294,0,140},{1,446,279});
+        Panel(0,{-374,-116,140},{1,318,279});
+        Panel(0,{-272,-274,140},{204,1,279});
+        Panel(1,{106,-274,140},{535,1,279});
+        Panel(1,{220,274,140},{309,1,279});
+        Panel(2,{-159,150,140},{1,248,279});
+        Panel(2,{-47,274,140},{223,1,279});
+        Panel(3,{-374,162,140},{1,221,279});
+        Panel(3,{-171,162,140},{1,221,279});
+        Panel(4,{450,-135,55},{139,1,108});
+        Panel(4,{450,135,55},{139,1,108});
+        // Освещение дальнего плана и городской застройки.
+        for(double X : {700.,1500.,2250.}){
+            auto* Sky=NewObject<UPointLightComponent>(Scene);
+            Sky->SetupAttachment(Apartment); Sky->RegisterComponent();
+            Sky->SetWorldLocation({X,0.,550.}); Sky->SetLightColor(FLinearColor(.78,.89,1.));
+            Sky->SetAttenuationRadius(3400); Sky->SetIntensity(34000); Sky->SetCastShadows(false);
+        }
     }else{
         Panel(0,{-444,-175,140},{1,333,279});
         Panel(0,{-300,-344,140},{286,1,279});
@@ -118,18 +142,18 @@ void ATourPawn::BuildApartment(){
         Panel(3,{-300,344,140},{286,1,279});
     }
     const FLinearColor Joint(.15,.115,.08);
-    for(int I=1;I<(Studio?20:28);I++)
-        Block({0,Studio ? -230.+23.*I : -350.+25.*I,.02},{Studio?590.:890.,.12,.04},Joint);
+    for(int I=1;I<(Studio?24:28);I++)
+        Block({0,Studio ? -280.+23.333*I : -350.+25.*I,.02},{Studio?750.:890.,.12,.04},Joint);
     for(double Y : {-172.,172.}){
         auto* Window=NewObject<UPointLightComponent>(Scene);
         Window->SetupAttachment(Apartment); Window->RegisterComponent();
-        Window->SetWorldLocation({Studio ? 234. : 385.,Y,193});
+        Window->SetWorldLocation({Studio ? 347. : 385.,Y,193});
         Window->SetLightColor(FLinearColor(.91,.955,1.0));
         Window->SetIntensity(3400); Window->SetAttenuationRadius(600);
         Window->SetCastShadows(false);
     }
-    for(int I=0;I<(Studio?2:4);++I){
-        const FVector P=Studio ? FVector(I==0?-152.:65.,0.,0.) : Nodes[I];
+    for(int I=0;I<(Studio?5:4);++I){
+        const FVector P=Studio ? StudioNodes[I] : Nodes[I];
         auto* Light=NewObject<UPointLightComponent>(Scene); Light->SetupAttachment(Apartment);
         Light->RegisterComponent(); Light->SetWorldLocation(P+FVector(25,15,244));
         Light->SetLightColor(FLinearColor(1.f,.88f,.72f)); Light->SetIntensity(2150); Light->SetAttenuationRadius(650); Light->SetCastShadows(false);
@@ -163,7 +187,7 @@ void ATourPawn::UpdateSigns(){
     for(auto& Sign : Signs) Sign->SetVisibility(InHeadset);
     if(!InHeadset) return;
     const FVector P=GetActorLocation();
-    const FString Captions[]{Studio?TEXT("CENTER"):TEXT("NEXT ROOM"),FString::Printf(TEXT("FINISH %d / 3"),Finish[Room]+1),TEXT("END / CONTACT")};
+    const FString Captions[]{TEXT("NEXT ROOM"),FString::Printf(TEXT("FINISH %d / 3"),Finish[Room]+1),TEXT("END / CONTACT")};
     for(int32 I=0;I<3;++I){
         const FVector At=P+GetActorRotation().RotateVector(FVector(90,(I-1)*47,185));
         Signs[I]->SetWorldLocation(At); Signs[I]->SetWorldRotation((P+FVector(0,0,160)-At).Rotation());
@@ -171,16 +195,20 @@ void ATourPawn::UpdateSigns(){
     }
 }
 void ATourPawn::Visit(int32 Index){
-    Room=Index; SetActorLocation(Studio?StudioStart:Nodes[Room]); SetActorRotation(FRotator(0,Studio?43.:ViewAngles[Room],0));
+    Room=Index; SetActorLocation(Studio?StudioNodes[Room]:Nodes[Room]); SetActorRotation(FRotator(0,Studio?StudioAngles[Room]:ViewAngles[Room],0));
     Camera->SetRelativeRotation(FRotator(-14,0,0)); UpdateSigns();
-    if(!Studio || Sequence==0) Event(TEXT("ENTER_ROOM"),ActiveRoom(),TEXT(""));
+    Event(TEXT("ENTER_ROOM"),ActiveRoom(),TEXT(""));
 }
 FString ATourPawn::ActiveRoom() const{
-    return Studio?TEXT("studio"):Rooms[Room];
+    return Studio?StudioRooms[Room]:Rooms[Room];
 }
 
 bool ATourPawn::CanStand(const FVector& At) const{
-    if(FMath::Abs(At.X)>(Studio?277.:427.) || FMath::Abs(At.Y)>(Studio?207.:327.))return false;
+    if(Studio){
+        if(At.X < -357. || At.X > 497. || FMath::Abs(At.Y) > 257.)return false;
+        if(At.X > 357. && At.X < 402. && FMath::Abs(At.Y) > 44.)return false;
+        if(At.X >= 402. && FMath::Abs(At.Y) > 118.)return false;
+    }else if(FMath::Abs(At.X)>427. || FMath::Abs(At.Y)>327.)return false;
     for(const auto& Box : Obstacles)if(Box.IsInside(FVector2D(At.X,At.Y)))return false;
     return true;
 }
@@ -200,12 +228,15 @@ void ATourPawn::Walk(APlayerController* PC,float Delta){
         if(CanStand(Pos+FVector(0,Step.Y,0)))Pos.Y+=Step.Y;
     }
     SetActorLocation(Pos);
-    if(!Studio){
-        const int32 Next=Pos.X < -150 ? (Pos.Y >= 0 ? 3 : 0) : (Pos.Y >= 0 ? 2 : 1);
-        if(Next!=Room){
-            Room=Next;
-            Event(TEXT("ENTER_ROOM"),ActiveRoom(),TEXT(""));
-        }
+    int32 Next=Pos.X < -150 ? (Pos.Y >= 0 ? 3 : 0) : (Pos.Y >= 0 ? 2 : 1);
+    if(Studio){
+        if(Pos.X>=380)Next=4;
+        else if(Pos.X< -165)Next=Pos.Y>=45 ? 3 : 0;
+        else Next=Pos.X<65 && Pos.Y>=25 ? 2 : 1;
+    }
+    if(Next!=Room){
+        Room=Next; UpdateSigns();
+        Event(TEXT("ENTER_ROOM"),ActiveRoom(),TEXT(""));
     }
 }
 
@@ -215,10 +246,13 @@ void ATourPawn::Event(const FString& Type,const FString& RoomId,const FString& F
 }
 void ATourPawn::Act(int32 Action){
     if(Closed || Rejected)return;
-    if(Action==0) Visit(Studio?0:(Room+1)%4);
+    if(Action==0) Visit((Room+1)%(Studio?5:4));
     if(Action==1){
         Finish[Room]=(Finish[Room]+1)%3; Paint(Floors[Room],(Studio?StudioFloor:Palette)[Finish[Room]]);
-        for(auto* Wall : Walls[Room])Paint(Wall,(Studio?StudioWall:WallColors)[Finish[Room]]);
+        for(auto* Wall : Walls[Room]){
+            const bool FloorPiece=Studio && Wall->GetComponentLocation().Z<0;
+            Paint(Wall,(FloorPiece?StudioFloor:(Studio?StudioWall:WallColors))[Finish[Room]]);
+        }
         Event(TEXT("SELECT_FINISH"),ActiveRoom(),Studio?StudioCodes[Finish[Room]]:Finishes[Finish[Room]]); UpdateSigns();
     }
     if(Action==2){ Event(TEXT("END"),TEXT(""),TEXT("")); Closed=true; }
@@ -237,9 +271,9 @@ void ATourPawn::Pump(){
         Sending=false; const int32 Code=Ok && R.IsValid()?R->GetResponseCode():0;
         if(Code>=200 && Code<300){Queue.RemoveAt(0); Notice.Reset();return;}
         if(Code>=400 && Code<500){Rejected=true;Notice=FString::Printf(TEXT("Запись отклонена (%d). Перезапустите тур."),Code);return;}
-        Notice=TEXT("Нет связи. События ожидают отправки."); RetryAfter=FPlatformTime::Seconds()+2;
+        Notice=TEXT("Нет связи. Откройте Запустить_сервер.command и оставьте тур открытым."); RetryAfter=FPlatformTime::Seconds()+2;
     });
-    if(!Req->ProcessRequest()){Sending=false; RetryAfter=FPlatformTime::Seconds()+2;}
+    if(!Req->ProcessRequest()){Notice=TEXT("Нет связи. Повторяем отправку. Оставьте тур открытым."); Sending=false; RetryAfter=FPlatformTime::Seconds()+2;}
 }
 void ATourPawn::Tick(float Delta){
     Super::Tick(Delta); Pump(); auto* PC=Cast<APlayerController>(GetController()); if(!PC)return;
@@ -275,9 +309,9 @@ void ATourHUD::DrawHUD(){
     const float Width=Canvas->SizeX, Bottom=Canvas->SizeY-56.f;
     DrawRect(Ink,16,14,FMath::Min(Width-32.f,510.f),54);
     DrawRect(Gold,16,14,3,54);
-    DrawText(FString::Printf(TEXT("%s   /   %s   /   %s"),P->Studio?TEXT("К-27"):TEXT("К-12"),P->Studio?TEXT("Студия"):Names[P->Room],P->Studio?StudioNames[P->Finish[P->Room]]:Styles[P->Finish[P->Room]]),Ivory,34,26,GEngine->GetLargeFont(),1.f);
+    DrawText(FString::Printf(TEXT("%s   /   %s   /   %s"),P->Studio?TEXT("К-27"):TEXT("К-12"),P->Studio?StudioLabels[P->Room]:Names[P->Room],P->Studio?StudioNames[P->Finish[P->Room]]:Styles[P->Finish[P->Room]]),Ivory,34,26,GEngine->GetLargeFont(),1.f);
     DrawRect(Ink,0,Bottom,Width,56);
-    FString Help=TEXT("WASD   Ходьба     Мышь   Обзор     Tab   Переход     F   Пол и стены     Enter   Завершить     Esc   Выход");
+    FString Help=TEXT("WASD   Ходьба     Мышь   Обзор     Tab   Переход     F   Пол и стены     Return   Завершить     Esc   Выход");
     if(P->Closed) Help=P->FormOpened ? TEXT("Форма обращения открыта в браузере.     Esc   Выход") : TEXT("Сохраняем осмотр…");
     if(!P->Notice.IsEmpty()) Help=P->Notice;
     DrawText(Help,Ivory,24,Bottom+16,GEngine->GetMediumFont(),Width<940 ? .8f : 1.f);

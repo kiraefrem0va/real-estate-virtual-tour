@@ -101,6 +101,8 @@ float noise(V p){
 }
 const V white{1,.96,.89},day{.93,.97,1},light{1,.795,.52};
 V shade(V p,V n,V eye,Obj& obj,int samples){
+ if(obj.id==21)return V{.48f,.78f,1.15f}*(1.9f-.6f*eye.z);
+ if(obj.id>=19)return obj.col*(.67f+.25f*n.z+.35f*max(0.f,-n.x));
  if(obj.id==11)return day*(2.45f+p.z*.8f);
  if(obj.id==12)return light*3;
  V base=obj.col;
@@ -162,8 +164,8 @@ int main(int argc,char** argv){
     if(hit.i>=0){
      auto& obj=objects[hit.i];color=shade(cam+ray*hit.t,hit.n,ray,obj,samples);
      V point=cam+ray*hit.t+hit.n*.08f;
-     int zone=studio?0:point.x<-1.5f?(point.y>0?3:0):(point.y>0?2:1);
-     mask[j*w+i]=obj.zone>=0?obj.zone+1:obj.id==0 && fabs(hit.n.z)<.2f ? zone+5:0;
+     int zone=studio?(point.x>=3.8f?4:point.x<-1.65f?(point.y>=.45f?3:0):(point.x<.65f&&point.y>=.25f?2:1)):point.x<-1.5f?(point.y>0?3:0):(point.y>0?2:1);
+     mask[j*w+i]=obj.zone>=0?obj.zone+1:obj.id==0 && fabs(hit.n.z)<.2f ? zone+(studio?9:5):0;
     }
     for(int c=0;c<3;c++){
      float val=color[c]*1.18f;

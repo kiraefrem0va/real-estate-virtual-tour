@@ -1,7 +1,11 @@
 // Прогулка по трёхмерной модели в координатах К-12 или К-27.
-import {studio} from './scene.js';
-const nodes=studio?[[-1.58,-.54,.84]]:[[-2.75,-1.62,-2.95],[.78,-1.69,2.1],[.18,.93,.89],[-2.69,1.39,-.42]];
-const zone=(x,y)=>studio?0:x< -1.5?(y>0?3:0):(y>0?2:1);
+import {studio,nodes,setFinish} from './scene.js';
+function zone(x,y){
+ if(!studio)return x< -1.5?(y>=0?3:0):(y>=0?2:1);
+ if(x>=3.8)return 4;
+ if(x< -1.65)return y>=.45?3:0;
+ return x<.65&&y>=.25?2:1;
+}
 const {sin,cos,PI,abs}=Math;
 export async function makeWalk(canvas,selected,crossing){
  const res=await fetch(studio?'/views/studio.csv':'/views/interior.csv');
@@ -59,28 +63,30 @@ export async function makeWalk(canvas,selected,crossing){
    vec3 front=vec3(sin(a)*cos(b),cos(a)*cos(b),sin(b));
    vec3 right=vec3(cos(a),-sin(a),0.);
    vec3 v=pos-eye;float z=dot(v,front);
-   gl_Position=vec4(dot(v,right)/(.74*view.z),dot(v,cross(right,front))/.74,z*1.004-.064,z);
+   gl_Position=vec4(dot(v,right)/(.74*view.z),dot(v,cross(right,front))/.74,z*1.0008-.064,z);
    p=pos;n=nrm;c=albedo;tags=spec;
   }`);
- shader(gl.FRAGMENT_SHADER,`precision highp float;varying vec3 p,n,c;varying vec2 tags;uniform vec4 finish;uniform float singleRoom;
+ shader(gl.FRAGMENT_SHADER,`precision highp float;varying vec3 p,n,c;varying vec2 tags;uniform vec4 finish;uniform float balcony;uniform float studioPlan;
  void main(){
   vec3 N=normalize(n),color=c;float id=tags.y;
   vec3 point=p+N*.08;
-  float zone=singleRoom>.5?0.:point.x< -1.5?(point.y>0.?3.:0.):(point.y>0.?2.:1.);
+  float zone=point.x< -1.5?(point.y>0.?3.:0.):(point.y>0.?2.:1.);
+  if(studioPlan>.5)zone=point.x>=3.8?4.:(point.x< -1.65?(point.y>=.45?3.:0.):(point.x<.65&&point.y>=.25?2.:1.));
   if(tags.x>-.5)zone=tags.x;
-  float f=zone<.5?finish.x:zone<1.5?finish.y:zone<2.5?finish.z:finish.w;
+  float f=zone<.5?finish.x:zone<1.5?finish.y:zone<2.5?finish.z:zone<3.5?finish.w:balcony;
   if(tags.x>-.5){
    if(f>.5)color=f>1.5?vec3(.10,.12,.15):vec3(.42,.2,.08);
-   if(singleRoom>.5)color=f>1.5?vec3(.31,.31,.30):(f>.5?vec3(.53,.43,.32):vec3(.71,.69,.65));
+   if(studioPlan>.5)color=f>1.5?vec3(.31,.31,.30):(f>.5?vec3(.53,.43,.32):vec3(.71,.69,.65));
    color*=.94+.045*sin(p.y*362.+3.*sin(p.x*3.));
   }else if(id<.5&&abs(N.z)<.2&&f>.5)color=f>1.5?vec3(.27,.30,.34):vec3(.58,.42,.29);
-  if(singleRoom>.5&&tags.x<-.5&&id<.5&&abs(N.z)<.2)color=f>1.5?vec3(.44,.46,.47):(f>.5?vec3(.70,.61,.49):vec3(.83,.82,.79));
-  vec3 lamp=vec3(singleRoom>.5?2.7:4.15,sign(p.y)*1.58,2.)-p;
+  if(studioPlan>.5&&tags.x<-.5&&id<.5&&abs(N.z)<.2)color=f>1.5?vec3(.44,.46,.47):(f>.5?vec3(.70,.61,.49):vec3(.83,.82,.79));
+  vec3 lamp=vec3(studioPlan>.5?2.7:4.15,sign(p.y)*1.58,2.)-p;
   float side=max(0.,dot(N,normalize(lamp)));
   vec3 light=vec3(.60,.54,.49)*(.86+.26*N.z)+vec3(.77,.85,1.)*side*3./(2.+dot(lamp,lamp));
   float shade=.74+.26*smoothstep(0.,.39,p.z+.22*abs(N.z));
   vec3 rgb=color*light*shade;
   if(abs(id-11.)<.1||abs(id-12.)<.1)rgb=color*2.;
+  if(id>18.5)rgb=color*(abs(id-21.)<.1?1.12:.9+.13*N.z);
   gl_FragColor=vec4(sqrt(max(rgb,vec3(0.))),1.);
  }`);
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Ошибка отображения модели.');
@@ -91,15 +97,15 @@ export async function makeWalk(canvas,selected,crossing){
   const i=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,44,offset);
  }
  const loc=s=>gl.getUniformLocation(program,s);
- const eye=loc('eye'),view=loc('view'),finish=loc('finish');
- gl.uniform1f(loc('singleRoom'),studio?1:0);
+ const eye=loc('eye'),view=loc('view');
+ gl.uniform1f(loc('studioPlan'),studio?1:0);
  let x=0,y=0,yaw=0,pitch=-.15,drag,previous=0,waiting=false,frame=0;
  const down=new Set();
  function draw(){
   if(canvas.hidden)return;
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform3f(eye,x,y,1.55);gl.uniform3f(view,yaw,pitch,canvas.width/canvas.height);
-  gl.uniform4fv(finish,selected);gl.drawArrays(gl.TRIANGLES,0,vertices.length/11);
+  setFinish(gl,program,selected);gl.drawArrays(gl.TRIANGLES,0,vertices.length/11);
  }
  function resize(){
   canvas.width=Math.max(1,canvas.clientWidth*devicePixelRatio);canvas.height=Math.max(1,canvas.clientHeight*devicePixelRatio);
@@ -111,7 +117,12 @@ export async function makeWalk(canvas,selected,crossing){
  canvas.onpointermove=e=>{if(drag){rotate((drag[0]-e.clientX)*.005,(e.clientY-drag[1])*.005);drag=[e.clientX,e.clientY]}};
  canvas.onpointerup=canvas.onpointercancel=()=>{drag=null};
  function open(a,b){
-  return abs(a)<(studio?2.77:4.27)&&abs(b)<(studio?2.07:3.27)&&!blocks.some(([u,v,w,h])=>abs(a-u)<w&&abs(b-v)<h);
+  if(studio){
+   if(a< -3.57||a>4.97||abs(b)>2.57)return false;
+   if(a>3.57&&a<4.02&&abs(b)>.44)return false;
+   if(a>=4.02&&abs(b)>1.18)return false;
+  }else if(abs(a)>4.27||abs(b)>3.27)return false;
+  return !blocks.some(([u,v,w,h])=>abs(a-u)<w&&abs(b-v)<h);
  }
  function step(now){
   if(canvas.hidden)return;

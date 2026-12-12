@@ -4,30 +4,31 @@ import {viewer,rooms,finishes,studio} from './scene.js';
 const $=id=>document.getElementById(id);
 const apartment=studio?'K-27':'K-12';
 const address=studio?'/?apt=K-27':'/';
+document.body.classList.toggle('studio',studio);
+$('choose12').setAttribute('aria-current',studio?'false':'page');
+$('choose27').setAttribute('aria-current',studio?'page':'false');
 if(studio){
  document.title='Студия К-27 · Бюро показов';
  const set=(s,v)=>document.querySelector(s).textContent=v;
  const image=(s,path,caption)=>{const img=document.querySelector(s);img.src='/views/'+path+'.jpg';img.alt=caption};
- image('.hero img','studio','Студия с панорамным окном и графитовым диваном');
+ image('.hero img','studio','Студия с панорамным окном и голубым диваном');
  $('other').href='/';$('other').textContent='Квартира К-12 ↗';
- document.querySelector('h1').innerHTML='Студия К-27.<br>Единое пространство';
- set('.headline p','Сравните спокойные тона мела, льна и камня в интерьере с панорамным окном.');
- set('#about h2','Гостиная и кухня в одном пространстве');
- set('.copy h3','О студии');set('.copy div p','Зона отдыха расположена рядом с окном. Низкий стол и диван оставляют открытым проход к кухне.');
- set('.copy>p','Сравните, как меняется вид стен и пола рядом с тёмными фасадами и светлой столешницей.');
- image('.large','studio','Общий вид студии');
- document.querySelector('.pair').remove();
- document.querySelector('.rightcol').style.justifyContent='center';
- document.querySelector('nav a[href="#gallery"]').textContent='Другой тур';
- document.querySelector('nav a[href="#gallery"]').href='#second';
- $('gallery').hidden=true;
+ document.querySelector('h1').innerHTML='Студия К-27.<br>Балкон с видом на город';
+ set('.headline p','Пять зон осмотра · Спальное место за перегородкой');
+ set('#about h2','Спальное место за рейками из дерева');
+ set('.copy h3','О студии');set('.copy div p','Из прихожей можно пройти в отдельный санузел или в кухню-гостиную. У окна стоит обеденный стол.');
+ set('.copy>p','Сравните три варианта отделки, пройдите к кровати за перегородкой и выйдите на балкон.');
+ image('.large','niche','Кровать за реечной перегородкой');
+ image('.pair img:first-child','balcony','Балкон с видом на город');
+ image('.pair img:last-child','kitchen27','Зелёные фасады кухни и обеденный стол');
+ set('#gallery h2','Интерьеры студии');
  $('alternative').href='/';set('#alternative h2','Квартира К-12 ↗');
  image('#alternative img','living','Кухня-гостиная К-12');
- set('#plan h2','Студия К-27');set('#plan p','Размеры модели по наружному контуру — 6 × 4,6 м.');
+ set('#plan h2','Студия К-27');set('#plan p','Модель студии — 7,6 × 5,6 м. Балкон — 1,4 × 2,8 м.');
  document.querySelector('#plan img').src='/studio.svg';document.querySelector('#plan img').alt='План студии';
 }
 let session=new URLSearchParams(location.search).get('session'), seq=0, started=0, current=0, ended=!!session, view, busy=false;
-const id=crypto.randomUUID(),selected=[0,0,0,0];
+const id=crypto.randomUUID(),selected=rooms.map(()=>0);
 function attached(){
  document.body.classList.remove('active');document.body.classList.add('attached');
  $('tour').hidden=true;
@@ -108,12 +109,13 @@ window.addEventListener('keydown',e=>{
 $('start').onclick=()=>start(0);
 $('planBtn').onclick=()=>$('plan').showModal();
 let featured=1;
+const gallery=studio?['hall27','studio','niche','bath27','balcony']:['hall','living','bedroom','bath'];
 function cards(){
- $('cards').replaceChildren();$('count').textContent='0'+(featured+1)+' / 04';
+ $('cards').replaceChildren();$('count').textContent='0'+(featured+1)+' / 0'+rooms.length;
  for(const shift of [-1,0,1]){
-  const i=(featured+shift+4)%4, b=document.createElement('button');
+  const i=(featured+shift+rooms.length)%rooms.length, b=document.createElement('button');
   b.className='card';b.onclick=()=>start(i);
-  const image=document.createElement('img');image.src='/views/'+['hall','living','bedroom','bath'][i]+'.jpg';image.alt='';
+  const image=document.createElement('img');image.src='/views/'+gallery[i]+'.jpg';image.alt='';
   const title=document.createElement('strong');title.textContent=rooms[i][1];
   const info=document.createElement('small');info.textContent='Осмотреть комнату ↗';
   b.append(image,title,info);
@@ -121,9 +123,9 @@ function cards(){
   $('cards').append(b);
  }
 }
-$('prev').onclick=()=>{featured=(featured+3)%4;cards()};
-$('next').onclick=()=>{featured=(featured+1)%4;cards()};
-if(!session&&!studio)cards();
+$('prev').onclick=()=>{featured=(featured+rooms.length-1)%rooms.length;cards()};
+$('next').onclick=()=>{featured=(featured+1)%rooms.length;cards()};
+if(!session)cards();
 async function end(){
  if(!session||ended)return;
  await event('END');ended=true;walker?.stop();attached();

@@ -37,13 +37,13 @@ private:
     FString Session, BaseUrl, Notice;
     bool Studio = false;
     TArray<FBox2D> Obstacles;
-    TArray<UStaticMeshComponent*> Walls[4];
+    TArray<UStaticMeshComponent*> Walls[5];
     void Walk(APlayerController* PC, float Delta);
     bool CanStand(const FVector& At) const;
     FString ActiveRoom() const;
     struct FMessage { FString Path; FString Body; };
     TArray<FMessage> Queue;
-    int32 Room = 0, Finish[4] = {0,0,0,0}, Sequence = 0, Gaze = -1;
+    int32 Room = 0, Finish[5] = {}, Sequence = 0, Gaze = -1;
     double Started = 0, RetryAfter = 0;
     float Dwell = 0;
     bool Sending = false, Closed = false, FormOpened = false, Rejected = false;
