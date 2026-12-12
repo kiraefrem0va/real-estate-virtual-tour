@@ -87,11 +87,11 @@ for i in range(5):
 box(-.34,-3.08,.912,2.25,.72,.065,stone);box(-.34,-3.407,1.28,2.25,.06,.71,stone)
 box(-.34,-3.11,1.63,2.19,.035,.02,warm)
 box(-.72,-3.10,.949,.49,.38,.02,ink)
-box(-.98,-1.75,.43,.64,1.42,.86,walnut)
-box(-.98,-1.75,.89,.83,1.58,.075,stone)
+box(-.30,-1.75,.43,.64,1.42,.86,walnut)
+box(-.30,-1.75,.89,.83,1.58,.075,stone)
 for y in [-1.37,-2.08]:
- roundel(-.28,y,.32,.06,.62,ink);roundel(-.28,y,.64,.36,.065,oak);roundel(-.28,y,.045,.31,.045,ink)
-pendant(-.92,-1.66,1.99,.32)
+ roundel(.40,y,.32,.06,.62,ink);roundel(.40,y,.64,.36,.065,oak);roundel(.40,y,.045,.31,.045,ink)
+pendant(-.30,-1.66,1.99,.32)
 for x in [1.3,1.88,2.46,3.04,3.62]:box(x,-.25,.28,.572,.35,.30,oak)
 box(2.5,-.10,1.32,1.76,.08,.99,ink)
 # Спальня
@@ -109,7 +109,7 @@ for x in [.69,3.59]:
  pendant(x,2.82,1.37,.28)
 art(2.16,3.30,1.99,.89,.92,-1)
 plant(3.72,.58,0,1.21)
-for y in [.34,.89,1.44,1.99,2.54,3.09]:box(-1.12,y,1.39,.65,.543,2.78,oak)
+for y in [.34,.89,2.54,3.09]:box(-1.12,y,1.39,.65,.543,2.78,oak)
 # Прихожая и санузел
 for x in [-4.12,-3.56,-3,-2.44,-1.88]:box(x,-3.21,1.39,.55,.44,2.78,oak)
 box(-4.24,-1.7,.45,.39,1.66,.18,walnut)
@@ -128,3 +128,55 @@ out=Path('unreal/ApartmentTour/Content/Tour')
 out.mkdir(exist_ok=True,parents=True)
 with (out/'interior.csv').open('w') as stream:
  for row in geo:print(*[round(k,6) if isinstance(k,float) else k for k in row],sep=',',file=stream)
+
+# К-27. Отдельная студия 6 × 4,6 м. Простые формы, камень и тёмное дерево.
+geo.clear()
+ash=mat('Ash',(.23,.218,.193),4)
+fog=mat('Fog',(.46,.48,.495),45)
+for row in range(20):
+ for col in range(4):
+  box(-2.25+col*1.5,-2.185+row*.23,-.05,1.497,.228,.1,floors[0],.001,zone=0)
+box(0,0,2.86,6,4.6,.12,plaster)
+for x in [-3.,3.]:box(x,0,1.4,.1,4.6,2.8,plaster)
+for y in [-2.30,2.30]:
+ box(0,y,1.4,6,.1,2.8,plaster)
+ box(0,y*.973,.056,5.9,.026,.11,ash)
+box(2.91,0,1.45,.04,4.12,2.52,glass)
+for y in [-2.06,-1.03,0,1.03,2.06]:box(2.858,y,1.45,.081,.038,2.6,ink)
+for z in [.18,2.3,2.72]:box(2.85,0,z,.08,4.16,.045,ink)
+for i in range(8):
+ for s in [-1,1]:box(2.715+.05*cos(i),s*(1.72+i*.06),1.4,.12,.084,2.79,fog,.04)
+# Диван, подушки и низкий стол из камня
+box(.76,1.71,.19,2.89,.94,.33,ink,.09)
+box(.76,2.027,.61,2.89,.31,.76,slate,.123)
+for x in [-.58,2.1]:box(x,1.69,.448,.24,1.01,.57,slate,.106)
+for x in [.13,1.39]:box(x,1.58,.42,1.26,.84,.21,slate,.09)
+for x in [-.16,1.72]:box(x,1.75,.71,.52,.245,.47,fog,.11,ang=(.18,.08,0))
+box(.76,.55,.013,3.04,2.35,.025,rug,.01)
+box(.72,.34,.18,1.24,.71,.32,stone,.03)
+box(.53,.4,.36,.33,.24,.046,ink);roundel(1.02,.16,.46,.14,.24,ash)
+# Монохромный триптих
+for i in range(3):
+ x=-.03+.77*i
+ box(x,2.183,1.79,.67,.06,1.26,ink)
+ box(x,2.14,1.79,.63,.04,1.22,milk)
+ box(x,2.10,1.74+.13*(i%2),.36,.03,.69,ash if i!=1 else slate)
+for i in range(5):
+ x=-2.68+i*.525
+ box(x,-1.905,.45,.52,.67,.89,ash)
+ box(x,-2.01,2.19,.52,.44,1.16,fog)
+box(-1.63,-1.91,.934,2.64,.72,.07,stone)
+box(-1.63,-2.19,1.29,2.60,.05,.64,ink)
+box(-1.63,-2.14,1.598,2.59,.04,.019,warm)
+for x in [-2.68,-2.17,-1.66]:box(x,1.88,1.4,.505,.64,2.78,ash)
+box(.96,-2.16,1.29,1.69,.08,.95,ink)
+box(.96,-2.0,.38,2.43,.44,.30,ash)
+pendant(-.30,1.48,1.6,.32)
+plant(2.28,-1.47,0,1.26)
+with (out/'studio.csv').open('w') as stream:
+ for row in geo:print(*[round(k,6) if isinstance(k,float) else k for k in row],sep=',',file=stream)
+
+# Статические копии читаются браузером при переходе из панорамного режима к ходьбе.
+from shutil import copyfile
+for filename in ('interior.csv','studio.csv'):
+ copyfile(out/filename,Path('server/src/main/resources/static/views')/filename)

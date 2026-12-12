@@ -1,6 +1,7 @@
-// Полносферические проекции одной квартиры. Маска задаёт номер комнаты для каждого фрагмента пола.
-export const rooms=[['hall','Прихожая'],['kitchen','Кухня-гостиная'],['bedroom','Спальня'],['bath','Санузел']];
-export const finishes=[['light','Светлая'],['wood','Дерево'],['dark','Графит']];
+// Маска кодирует помещение и вид поверхности в панорамах двух квартир.
+export const studio=new URLSearchParams(location.search).get('apt')==='K-27';
+export const rooms=studio?[['studio','Студия']]:[['hall','Прихожая'],['kitchen','Кухня-гостиная'],['bedroom','Спальня'],['bath','Санузел']];
+export const finishes=studio?[['basic','Мел'],['linen','Лён'],['mineral','Камень']]:[['light','Светлая'],['wood','Дерево'],['dark','Графит']];
 const load=async path=>{const img=new Image();img.src=path;await img.decode();return img};
 export function viewer(canvas){
  const gl=canvas.getContext('webgl',{antialias:false});
@@ -27,8 +28,16 @@ export function viewer(canvas){
    vec3 c=texture2D(photo,point).rgb;
    float m=floor(255.*texture2D(mask,point).r+.5);
    if(m>.5){
+     bool wall=m>4.5;
+     if(wall)m-=4.;
      float f=m<1.5?finish.x:m<2.5?finish.y:m<3.5?finish.z:finish.w;
-     if(f>1.5)c=vec3(.39,.406,.423)*dot(c,vec3(.3,.55,.15));
+     if(${studio?'true':'false'}){
+       if(f>1.5)c=vec3(.71,.73,.75)*dot(c,vec3(.3,.55,.15));
+       else if(f>.5)c*=vec3(.94,.88,.79);
+     }else if(wall){
+       if(f>1.5)c*=vec3(.62,.67,.725);
+       else if(f>.5)c*=vec3(.89,.82,.75);
+     }else if(f>1.5)c=vec3(.39,.406,.423)*dot(c,vec3(.3,.55,.15));
      else if(f>.5)c*=vec3(.76,.58,.41);
    }
    gl_FragColor=vec4(c,1.);
@@ -51,7 +60,7 @@ export function viewer(canvas){
  let yaw=0,pitch=0,drag=null,room=-1;
  const cache=new Map();
  async function prepare(i){
-   if(!cache.has(i))cache.set(i,Promise.all(['jpg','png'].map(ext=>load('/views/room-'+i+'.'+ext))));
+   if(!cache.has(i))cache.set(i,Promise.all(['jpg','png'].map(ext=>load('/views/room-'+(studio?4:i)+'.'+ext))));
    try{return await cache.get(i)}catch(e){cache.delete(i);throw Error('Не удалось загрузить интерьер. Попробуйте ещё раз.')}
  }
  function draw(){
@@ -76,7 +85,7 @@ export function viewer(canvas){
  return {prepare,rotate,
   show(i,imgs,selected){
    if(room!==i){
-    room=i;yaw=[-2.95,2.1,.89,-.42][i];pitch=-.23;
+    room=i;yaw=studio ? .84 : [-2.95,2.1,.89,-.42][i];pitch=-.23;
     textures.forEach((tex,n)=>{
      gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,tex);
      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,imgs[n]);
@@ -84,6 +93,6 @@ export function viewer(canvas){
    }
    gl.uniform4fv(finish,selected);resize();
   },
-  floor(selected){gl.uniform4fv(finish,selected);pitch=Math.min(pitch,-.62);draw()}
+  floor(selected){gl.uniform4fv(finish,selected);pitch=Math.min(pitch,-.46);draw()}
  };
 }

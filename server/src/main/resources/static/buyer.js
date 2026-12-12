@@ -1,12 +1,37 @@
+import {makeWalk} from './walk.js';
 import {request} from './api.js';
-import {viewer,rooms,finishes} from './scene.js';
+import {viewer,rooms,finishes,studio} from './scene.js';
 const $=id=>document.getElementById(id);
+const apartment=studio?'K-27':'K-12';
+const address=studio?'/?apt=K-27':'/';
+if(studio){
+ document.title='Студия К-27 · Бюро показов';
+ const set=(s,v)=>document.querySelector(s).textContent=v;
+ const image=(s,path,caption)=>{const img=document.querySelector(s);img.src='/views/'+path+'.jpg';img.alt=caption};
+ image('.hero img','studio','Студия с панорамным окном и графитовым диваном');
+ $('other').href='/';$('other').textContent='Квартира К-12 ↗';
+ document.querySelector('h1').innerHTML='Студия К-27.<br>Единое пространство';
+ set('.headline p','Сравните спокойные тона мела, льна и камня в интерьере с панорамным окном.');
+ set('#about h2','Гостиная и кухня в одном пространстве');
+ set('.copy h3','О студии');set('.copy div p','Зона отдыха расположена рядом с окном. Низкий стол и диван оставляют открытым проход к кухне.');
+ set('.copy>p','Сравните, как меняется вид стен и пола рядом с тёмными фасадами и светлой столешницей.');
+ image('.large','studio','Общий вид студии');
+ document.querySelector('.pair').remove();
+ document.querySelector('.rightcol').style.justifyContent='center';
+ document.querySelector('nav a[href="#gallery"]').textContent='Другой тур';
+ document.querySelector('nav a[href="#gallery"]').href='#second';
+ $('gallery').hidden=true;
+ $('alternative').href='/';set('#alternative h2','Квартира К-12 ↗');
+ image('#alternative img','living','Кухня-гостиная К-12');
+ set('#plan h2','Студия К-27');set('#plan p','Размеры модели по наружному контуру — 6 × 4,6 м.');
+ document.querySelector('#plan img').src='/studio.svg';document.querySelector('#plan img').alt='План студии';
+}
 let session=new URLSearchParams(location.search).get('session'), seq=0, started=0, current=0, ended=!!session, view, busy=false;
 const id=crypto.randomUUID(),selected=[0,0,0,0];
 function attached(){
  document.body.classList.remove('active');document.body.classList.add('attached');
  $('tour').hidden=true;
- document.querySelector('h1').textContent='Осмотр квартиры К-12';
+ document.querySelector('h1').textContent=studio?'Осмотр студии К-27':'Осмотр квартиры К-12';
  $('context').textContent='Сведения об осмотре будут приложены к обращению.';
 }
 if(session)attached();
@@ -16,7 +41,7 @@ async function run(fn){
  try{$('alert').textContent='';await fn()}catch(e){$('alert').textContent=e.message}
  finally{busy=false;document.body.removeAttribute('aria-busy')}
 }
-let pending;
+let pending,walker,walking=false;
 async function event(type,room='',finish=''){
  const signature=[type,room,finish].join(':');
  if(pending&&pending.signature!==signature)throw Error('Повторите последнее действие для подтверждения записи.');
@@ -34,25 +59,52 @@ function paint(){
 async function visit(i){
  const imgs=await view.prepare(i);
  await event('ENTER_ROOM',rooms[i][0]);
- current=i;view.show(i,imgs,selected);paint();
+ current=i;if(walking)walker.place(i);else view.show(i,imgs,selected);paint();
 }
 const roomButtons=buttons('rooms',rooms,i=>i===current?null:visit(i));
 const finishButtons=buttons('finishes',finishes,async i=>{
  await event('SELECT_FINISH',rooms[current][0],finishes[i][0]);
- selected[current]=i;view.floor(selected);paint();
+ selected[current]=i;if(walking)walker.draw();else view.floor(selected);paint();
 });
 function start(i){
  run(async()=>{
   view??=viewer($('canvas'));await view.prepare(i);
   session??=crypto.randomUUID();
-  await request('sessions',{id:session,apartment:'K-12'});if(!started)started=performance.now();
+  await request('sessions',{id:session,apartment});if(!started)started=performance.now();
   await visit(i);
   document.body.classList.add('active');$('tour').hidden=false;
   $('context').textContent='Сведения об осмотре будут приложены к обращению.';
   window.scrollTo({top:0,behavior:'instant'});$('canvas').focus({preventScroll:true});
  });
 }
-$('left').onclick=()=>view.rotate(-.43);$('right').onclick=()=>view.rotate(.43);
+const rotate=angle=>(walking?walker:view).rotate(angle);
+$('left').onclick=()=>rotate(-.43);$('right').onclick=()=>rotate(.43);
+async function cross(i){
+ if(busy||ended)return false;
+ let recorded=false;
+ await run(async()=>{await event('ENTER_ROOM',rooms[i][0]);current=i;paint();recorded=true});
+ return recorded;
+}
+async function toggle(){
+ if(!walking){
+  walker??=await makeWalk($('walk'),selected,cross);
+  $('canvas').hidden=true;walker.place(current);walking=true;
+ }else{
+  const imgs=await view.prepare(current);walker.stop();walking=false;
+  $('canvas').hidden=false;view.show(current,imgs,selected);$('canvas').focus({preventScroll:true});
+ }
+ $('mode').textContent=walking?'Панорама 360°':'Ходьба · WASD';
+ document.querySelector('.overlay small').textContent=walking?'WASD · Ходьба, ← → · Поворот':'Потяните для обзора на 360°';
+}
+$('mode').onclick=()=>run(toggle);
+window.addEventListener('keydown',e=>{
+ if($('tour').hidden||e.target.tagName==='INPUT'||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.code==='KeyF'&&!e.repeat){finishButtons[(selected[current]+1)%3].click();return}
+ if(!['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight'].includes(e.code))return;
+ if(!walking&&e.code.startsWith('Arrow'))return;
+ e.preventDefault();
+ if(walking)walker.key(e.code);else if(!busy)run(toggle);
+});
 $('start').onclick=()=>start(0);
 $('planBtn').onclick=()=>$('plan').showModal();
 let featured=1;
@@ -71,21 +123,21 @@ function cards(){
 }
 $('prev').onclick=()=>{featured=(featured+3)%4;cards()};
 $('next').onclick=()=>{featured=(featured+1)%4;cards()};
-if(!session)cards();
+if(!session&&!studio)cards();
 async function end(){
  if(!session||ended)return;
- await event('END');ended=true;attached();
- history.replaceState(null,'','/?session='+encodeURIComponent(session));
+ await event('END');ended=true;walker?.stop();attached();
+ history.replaceState(null,'',address+(studio?'&':'?')+'session='+encodeURIComponent(session));
 }
 $('end').onclick=()=>run(async()=>{await end();window.scrollTo(0,0)});
 $('contact').onsubmit=e=>{
  e.preventDefault();run(async()=>{
   await end();
-  const data=Object.fromEntries(new FormData(e.target));Object.assign(data,{id,apartment:'K-12'});if(session)data.session=session;
+  const data=Object.fromEntries(new FormData(e.target));Object.assign(data,{id,apartment});if(session)data.session=session;
   await request('appeals',data);
   e.target.hidden=true;$('feedback').textContent='Обращение принято. Номер '+id;
   $('context').textContent='Ваши данные переданы в отдел продаж.';
   $('feedback').scrollIntoView({block:'center'});
-  if(!session){$('start').disabled=true;document.querySelectorAll('.card').forEach(b=>b.disabled=true)}
+  if(!session){attached();document.querySelector('h1').textContent='Обращение принято';$('context').textContent='Обращение отправлено без осмотра.'}
  });
 };

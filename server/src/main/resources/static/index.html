@@ -7,21 +7,22 @@
 <section class="hero" id="home">
   <img src="/views/living.jpg" alt="Окно во всю стену и диван в кухне-гостиной К-12" fetchpriority="high">
   <header><a class="brand" href="/">Бюро показов</a>
-    <nav><a href="#about">О квартире</a><a href="#gallery">Интерьеры</a><a href="#inquiry">Оставить обращение</a></nav>
+    <nav><a id="other" href="/?apt=K-27">Студия К-27 ↗</a><a href="#about">О квартире</a><a href="#gallery">Интерьеры</a><a href="#inquiry">Оставить обращение</a></nav>
     <button class="pill" data-open="0" id="start">Начать тур <i>↗</i></button>
   </header>
   <div class="headline"><h1>Квартира К-12.<br>Осмотр изнутри</h1>
-   <p>Пройдите по комнатам и сравните три варианта<br class="wide"> отделки пола до встречи с менеджером.</p>
+   <p>Пройдите по комнатам и сравните три варианта<br class="wide"> отделки стен и пола до встречи с менеджером.</p>
   </div>
 </section>
 <section id="tour" hidden>
  <div class="stage">
   <canvas id="canvas" tabindex="0" aria-label="Обзор на 360 градусов. Перетаскивайте мышью или используйте стрелки."></canvas>
+  <canvas id="walk" hidden tabindex="0" aria-label="Прогулка по квартире на WASD"></canvas>
   <div class="overlay"><span id="room"></span><small>Потяните для обзора на 360°</small></div>
   <button id="end" class="pill">Завершить осмотр <i>↗</i></button>
-  <div class="pan"><button aria-label="Посмотреть влево" id="left">←</button><button aria-label="Посмотреть вправо" id="right">→</button></div>
+  <div class="pan"><button id="mode">Ходьба · WASD</button><button aria-label="Посмотреть влево" id="left">←</button><button aria-label="Посмотреть вправо" id="right">→</button></div>
  </div>
- <div class="controls"><div><p>Помещение</p><div id="rooms"></div></div><div><p>Отделка пола</p><div id="finishes"></div></div></div>
+ <div class="controls"><div><p>Помещение</p><div id="rooms"></div></div><div><p>Пол и стены</p><div id="finishes"></div></div></div>
 </section>
 <p id="alert" role="alert"></p>
 <section class="spread" id="about">
@@ -35,6 +36,7 @@
  <div class="bar"><h2>Интерьеры квартиры</h2><div class="arrows"><small id="count" aria-live="polite"></small><button aria-label="Предыдущий интерьер" id="prev">←</button><button aria-label="Следующий интерьер" id="next">→</button></div></div>
  <div id="cards"></div>
 </section>
+<section id="second"><a href="/?apt=K-27" id="alternative"><img src="/views/studio.jpg" alt="Студия К-27"><div><small>Другой тур</small><h2>Студия К-27 ↗</h2></div></a></section>
 <section id="inquiry">
  <div><h2>Связаться с отделом продаж</h2><p id="context">Оставить обращение можно и без осмотра.</p></div>
  <div><form id="contact"><label>Ваше имя<input name="name" required maxlength="100" autocomplete="off" placeholder="Например, Анна"></label><label>Телефон или электронная почта<input name="contact" required maxlength="160" autocomplete="off" placeholder="anna@example.test"></label>

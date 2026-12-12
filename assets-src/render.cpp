@@ -134,7 +134,7 @@ V shade(V p,V n,V eye,Obj& obj,int samples){
  return result;
 }
 int main(int argc,char** argv){
- ifstream in("unreal/ApartmentTour/Content/Tour/interior.csv");string line;
+ bool studio=argc>11;ifstream in(studio?"unreal/ApartmentTour/Content/Tour/studio.csv":"unreal/ApartmentTour/Content/Tour/interior.csv");string line;
  while(getline(in,line)){
   replace(line.begin(),line.end(),',',' ');istringstream ss(line);string kind;V e;Obj s{};
   ss>>kind>>s.c.x>>s.c.y>>s.c.z>>s.h.x>>s.h.y>>s.h.z>>e.x>>e.y>>e.z>>s.col.x>>s.col.y>>s.col.z>>s.zone>>s.id>>s.bevel;
@@ -161,7 +161,9 @@ int main(int argc,char** argv){
     Hit hit=trace(cam,ray);V color=white;
     if(hit.i>=0){
      auto& obj=objects[hit.i];color=shade(cam+ray*hit.t,hit.n,ray,obj,samples);
-     mask[j*w+i]=obj.zone<0?0:obj.zone+1;
+     V point=cam+ray*hit.t+hit.n*.08f;
+     int zone=studio?0:point.x<-1.5f?(point.y>0?3:0):(point.y>0?2:1);
+     mask[j*w+i]=obj.zone>=0?obj.zone+1:obj.id==0 && fabs(hit.n.z)<.2f ? zone+5:0;
     }
     for(int c=0;c<3;c++){
      float val=color[c]*1.18f;

@@ -35,6 +35,12 @@ private:
     UPROPERTY() TObjectPtr<class UMaterialInterface> BaseMaterial;
     UPROPERTY() TObjectPtr<class USceneComponent> Apartment;
     FString Session, BaseUrl, Notice;
+    bool Studio = false;
+    TArray<FBox2D> Obstacles;
+    TArray<UStaticMeshComponent*> Walls[4];
+    void Walk(APlayerController* PC, float Delta);
+    bool CanStand(const FVector& At) const;
+    FString ActiveRoom() const;
     struct FMessage { FString Path; FString Body; };
     TArray<FMessage> Queue;
     int32 Room = 0, Finish[4] = {0,0,0,0}, Sequence = 0, Gaze = -1;

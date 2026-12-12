@@ -6,6 +6,8 @@ from PIL import Image
 root=Path('server/src/main/resources/static/views')
 root.mkdir(parents=True,exist_ok=True)
 views=[
+ ('studio',1640,1010,38,-1.74,-.99,1.42,.84,-.09,.92,'studio'),
+ ('room-4',3072,1536,23,-1.58,-.54,1.51,0,0,0,'studio'),
  ('living',1920,1180,46,.3,-.55,1.31,2.26,-.072,.98),
  ('bedroom',1200,1000,30,.02,.51,1.41,.84,-.082,.98),
  ('kitchen',900,1200,26,1.14,-.50,1.40,3.8,-.091,.63),
