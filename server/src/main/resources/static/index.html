@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Квартира К-12 · Бюро показов</title><link rel="stylesheet" href="/tour.css"></head>
+<body>
+<header><a href="/">Бюро показов</a><a href="/manager.html">Отдел продаж →</a></header>
+<main>
+<div class="intro">
+<div><p class="eyebrow">Виртуальный показ &nbsp; / &nbsp; 01</p>
+<h1>Квартира К-12</h1>
+<p>Кухня-гостиная и отдельная спальня. В каждом из четырёх помещений можно сравнить три варианта отделки пола.</p>
+<div id="options"><p class="note">Основной тур открывается в Unreal Engine. Для быстрого осмотра доступна версия в браузере.</p>
+<button id="start">Осмотреть в браузере</button> <a href="#inquiry">Оставить обращение</a></div>
+</div>
+<figure><img alt="План квартиры. Слева прихожая и санузел, справа кухня-гостиная и спальня." src="plan.svg"></figure>
+</div>
+<section id="tour" hidden><div class="scene"><canvas id="canvas" aria-label="Трёхмерная модель квартиры"></canvas><div class="overlay"><span id="room"></span><small>Потяните изображение для обзора</small></div></div>
+<div class="controls"><div><label>Перейти в помещение</label><span id="rooms"></span></div><div><label>Отделка пола</label><span id="finishes"></span></div></div>
+<button id="vr" hidden>Открыть в VR</button> <button id="end">Завершить осмотр</button></section>
+<section id="inquiry"><h2>Связаться с отделом продаж</h2><p id="context">Можно отправить обращение без осмотра.</p>
+<form><label>Как к вам обращаться<input name="name" required maxlength="100" autocomplete="off"></label><label>Телефон или электронная почта<input name="contact" required maxlength="160" autocomplete="off"></label><button>Отправить обращение</button></form>
+<p class="note">Учебный показ. Для проверки используйте вымышленные контакты.</p></section><p role="status" id="feedback"></p>
+</main><script type="module" src="/buyer.js"></script></body></html>

@@ -1,15 +1,34 @@
 {
-	"FileVersion": 3,
-	"EngineAssociation": "5.8",
-	"Category": "",
-	"Description": "",
-	"Plugins": [
-		{
-			"Name": "ModelingToolsEditorMode",
-			"Enabled": true,
-			"TargetAllowList": [
-				"Editor"
-			]
-		}
-	]
+  "FileVersion": 3,
+  "EngineAssociation": "5.8",
+  "Category": "",
+  "Description": "",
+  "Plugins": [
+    {
+      "Name": "ModelingToolsEditorMode",
+      "Enabled": true,
+      "TargetAllowList": [
+        "Editor"
+      ]
+    },
+    {
+      "Name": "XRBase",
+      "Enabled": true
+    },
+    {
+      "Name": "OpenXR",
+      "Enabled": true,
+      "PlatformAllowList": [
+        "Win64",
+        "Linux"
+      ]
+    }
+  ],
+  "Modules": [
+    {
+      "Name": "ApartmentTour",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
 }

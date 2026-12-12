@@ -8,6 +8,9 @@ import ru.mirea.tour.tour_server.view.model.ViewEvent;
 public class EventParser {
 
     public ViewEvent parse(RawEvent raw) throws InvalidEventException {
+        if (raw.extraField()) {
+            throw new InvalidEventException("лишнее поле CSV");
+        }
         if (raw.session().isEmpty()) {
             throw new InvalidEventException("не указан сеанс");
         }

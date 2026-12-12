@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-35 -30 520 405">
+<rect width="450" height="350" fill="#fcfbf7"/>
+<g fill="#e8e4da" stroke="#95876f" stroke-width="1">
+<rect x="14" y="21" width="72" height="35" rx="8"/><rect x="19" y="26" width="62" height="25" rx="6"/>
+<rect x="300" y="23" width="80" height="105"/><rect x="305" y="28" width="33" height="18" rx="3"/><rect x="342" y="28" width="33" height="18" rx="3"/>
+<path d="M300 55H380M300 62H380M277 24h18v18h-18zM385 24h18v18h-18z"/>
+<rect x="7" y="246" width="28" height="65"/>
+<path d="M390 192H440V337H390ZM390 220H440M390 249H440M390 278H440M390 307H440"/>
+<rect x="266" y="306" width="92" height="35" rx="4"/><path d="M266 334H358M312 306V334"/>
+</g>
+<g fill="none" stroke="#192e44" stroke-width="5">
+<path stroke-width="7" d="M0 0H450V350H0Z"/><path d="M150 0V48M150 130V220M150 302V350M0 175H50M105 175H165M270 175H450"/></g>
+<g fill="#273c52" font-family="Georgia,serif" text-anchor="middle" font-size="16"><text x="74" y="105">Санузел</text><text x="229" y="91">Спальня</text><text x="88" y="272">Прихожая</text><text x="269" y="255">Кухня-гостиная</text></g>
+<g fill="none" stroke="#948265"><path d="M0 -8V-22M450 -8V-22M0 -15H194M256 -15H450M-10 0H-24M-10 350H-24M-17 0V148M-17 202V350"/></g>
+<g font-family="Georgia,serif" fill="#645639" font-size="14" text-anchor="middle"><text x="225" y="-10">9,0 м</text><text transform="translate(-12 175) rotate(-90)">7,0 м</text></g></svg>

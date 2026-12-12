@@ -18,10 +18,12 @@ public class EventCsvReader {
 
     public List<RawEvent> parse(List<String> lines) {
         List<RawEvent> result = new ArrayList<>();
+        int number = 0;
         for (String line : lines) {
+            number++;
             String s = line.trim();
             if (!s.isEmpty() && !s.startsWith("#")) {
-                result.add(RawEvent.fromLine(s));
+                result.add(RawEvent.fromLine(s, number));
             }
         }
         return result;

@@ -54,13 +54,18 @@ public final class ViewSummaryProcedural {
     /** Разбирает строки формата «сеанс;время;тип;помещение;отделка». Пустые строки и строки с # пропускаются. */
     public static String[][] parseEvents(List<String> lines) {
         List<String[]> result = new ArrayList<>();
+        int number = 0;
         for (String line : lines) {
+            number++;
             String s = line.trim();
             if (s.isEmpty() || s.startsWith("#")) {
                 continue;
             }
             String[] parts = s.split(";", -1);
-            String[] event = new String[5];
+            // Первые пять полей содержат данные, два последних нужны для диагностики.
+            String[] event = new String[7];
+            event[5] = Integer.toString(number);
+            event[6] = parts.length > 5 ? "лишнее поле CSV" : "";
             for (int i = 0; i < 5; i++) {
                 event[i] = i < parts.length ? parts[i].trim() : "";
             }
@@ -100,9 +105,10 @@ public final class ViewSummaryProcedural {
         int accepted = 0;
         for (int i = 0; i < incoming.length; i++) {
             String[] e = incoming[i];
-            String error = checkEvent(e, sessionApartment, roomApartment, finishApartment, lastTime, closed);
+            String error = e.length == 7 && !e[6].isEmpty() ? e[6] : checkEvent(e, sessionApartment, roomApartment, finishApartment, lastTime, closed);
             if (error != null) {
-                errors.add("Событие " + (i + 1) + " отклонено: " + error);
+                String location = e.length == 7 ? " (строка " + e[5] + ")" : "";
+                errors.add("Событие " + (i + 1) + " отклонено: " + error + location);
                 continue;
             }
             log.add(e);
@@ -312,8 +318,19 @@ public final class ViewSummaryProcedural {
                 out.add("- " + name(roomNames, c.getKey()) + ": " + name(finishNames, c.getValue()));
             }
         }
-        out.add("Дольше всего находился в помещении: " + name(roomNames, rooms[0])
-                + " (время — наблюдение, интерес уточняется в разговоре)");
+        List<String> leaders = new ArrayList<>();
+        for (String room : rooms) {
+            if (stats.get(room)[S_SECONDS] != stats.get(rooms[0])[S_SECONDS]) break;
+            leaders.add(name(roomNames, room));
+        }
+        if (total == 0) {
+            out.add("Время осмотра меньше секунды или не измерено.");
+        } else if (leaders.size() == 1) {
+            out.add("Дольше всего находился в помещении: " + leaders.get(0)
+                    + " (время — наблюдение, интерес уточняется в разговоре)");
+        } else {
+            out.add("Одинаковое наибольшее время осмотра: " + String.join(", ", leaders));
+        }
         return out;
     }
 

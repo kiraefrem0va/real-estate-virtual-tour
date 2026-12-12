@@ -39,7 +39,9 @@ public class EventRegistrar {
         for (int i = 0; i < incoming.size(); i++) {
             Optional<String> error = tryAccept(incoming.get(i));
             if (error.isPresent()) {
-                errors.add("Событие " + (i + 1) + " отклонено: " + error.get());
+                int line = incoming.get(i).sourceLine();
+                String location = line > 0 ? " (строка " + line + ")" : "";
+                errors.add("Событие " + (i + 1) + " отклонено: " + error.get() + location);
             } else {
                 accepted++;
             }
