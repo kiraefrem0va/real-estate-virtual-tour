@@ -6,6 +6,8 @@
 #include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Engine/StaticMeshActor.h"
+#include "EngineUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "GameFramework/PlayerController.h"
 #include "HeadMountedDisplayFunctionLibrary.h"
@@ -25,7 +27,7 @@ const TCHAR* Names[]{TEXT("Прихожая"),TEXT("Кухня-гостиная"
 const TCHAR* Finishes[]{TEXT("light"),TEXT("wood"),TEXT("dark")};
 const TCHAR* Styles[]{TEXT("Светлая"),TEXT("Дерево"),TEXT("Графит")};
 const FLinearColor Palette[]{FLinearColor(.76,.72,.61), FLinearColor(.42,.20,.08), FLinearColor(.10,.12,.15)};
-const double ViewAngles[]{-97., -23., 42., 114.};
+const double ViewAngles[]{0., -23., 42., 114.};
 const TCHAR* StudioCodes[]{TEXT("basic"),TEXT("linen"),TEXT("mineral")};
 const TCHAR* StudioNames[]{TEXT("Мел"),TEXT("Лён"),TEXT("Камень")};
 const FLinearColor WallColors[]{FLinearColor(.79,.72,.62),FLinearColor(.58,.42,.29),FLinearColor(.27,.30,.34)};
@@ -61,6 +63,52 @@ UStaticMeshComponent* ATourPawn::Block(FVector Center,FVector Size,FLinearColor 
 void ATourPawn::BuildApartment(){
     auto* Scene=GetWorld()->SpawnActor<AActor>();
     Apartment=NewObject<USceneComponent>(Scene); Scene->SetRootComponent(Apartment); Apartment->RegisterComponent();
+    // На сохранённом уровне используем существующие объекты, в Entry собираем сцену из CSV.
+    if (!BindEditorLevel()) GenerateInterior(Scene);
+    if (Rejected) return;
+    for(int32 I=0;I<3;++I){
+        auto* Label=NewObject<UTextRenderComponent>(Scene); Label->SetupAttachment(Apartment);
+        Label->RegisterComponent(); Label->SetWorldSize(6); Label->SetHorizontalAlignment(EHTA_Center);
+        Label->SetTextRenderColor(FColor(255,235,170)); Signs.Add(Label);
+    }
+}
+
+bool ATourPawn::BindEditorLevel(){
+    const FString Map = GetWorld()->GetMapName();
+    if (!Map.EndsWith(TEXT("Apartment_K12")) && !Map.EndsWith(TEXT("Studio_K27"))) return false;
+    Studio = Map.EndsWith(TEXT("Studio_K27"));
+    const int32 Count = Studio ? 5 : 4;
+    Floors.SetNum(Count);
+    int32 Parts=0;
+    for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It){
+        auto* Part=It->GetStaticMeshComponent();
+        if (!Part || !Part->GetStaticMesh()) continue;
+        ++Parts;
+        for(int32 I=0;I<Count;++I){
+            if (It->ActorHasTag(FName(*FString::Printf(TEXT("TourFloor%d"),I)))) Floors[I]=Part;
+            if (It->ActorHasTag(FName(*FString::Printf(TEXT("TourPanel%d"),I)))) Walls[I].Add(Part);
+        }
+        // Границы пересчитываются при Play, в том числе после перемещения мебели в редакторе.
+        if (It->ActorHasTag(TEXT("TourDecor"))) continue;
+        const FBox Bounds=Part->Bounds.GetBox();
+        const FVector Size=Bounds.GetSize();
+        if (Bounds.Max.Z>9 && Bounds.Min.Z<170 && Size.X>1 && Size.Y>1){
+            Obstacles.Emplace(FVector2D(Bounds.Min.X-17,Bounds.Min.Y-17),
+                              FVector2D(Bounds.Max.X+17,Bounds.Max.Y+17));
+        }
+    }
+    for (int32 I=0;I<Count;++I){
+        if (!Floors[I]){
+            Rejected=true; Notice=TEXT("В уровне отсутствует пол одной из зон");
+            UE_LOG(LogTemp,Error,TEXT("Missing TourFloor%d in %s"),I,*Map);
+            break;
+        }
+    }
+    UE_LOG(LogTemp,Display,TEXT("ApartmentTour: level=%s meshes=%d zones=%d"),*Map,Parts,Count);
+    return true;
+}
+
+void ATourPawn::GenerateInterior(AActor* Scene){
     // Независимые покрытия. Смена материала одной комнаты не затрагивает остальные.
     if(Studio){
         Floors.Add(Block({-272.5,-117.5,-5},{215,325,10},StudioFloor[0]));
@@ -158,12 +206,8 @@ void ATourPawn::BuildApartment(){
         Light->RegisterComponent(); Light->SetWorldLocation(P+FVector(25,15,244));
         Light->SetLightColor(FLinearColor(1.f,.88f,.72f)); Light->SetIntensity(2150); Light->SetAttenuationRadius(650); Light->SetCastShadows(false);
     }
-    for(int32 I=0;I<3;++I){
-        auto* Label=NewObject<UTextRenderComponent>(Scene); Label->SetupAttachment(Apartment);
-        Label->RegisterComponent(); Label->SetWorldSize(6); Label->SetHorizontalAlignment(EHTA_Center);
-        Label->SetTextRenderColor(FColor(255,235,170)); Signs.Add(Label);
-    }
 }
+
 void ATourPawn::BeginPlay(){
     Super::BeginPlay();
     FString Choice;
@@ -247,7 +291,7 @@ void ATourPawn::Event(const FString& Type,const FString& RoomId,const FString& F
 void ATourPawn::Act(int32 Action){
     if(Closed || Rejected)return;
     if(Action==0) Visit((Room+1)%(Studio?5:4));
-    if(Action==1){
+    if(Action==1 && Floors.IsValidIndex(Room) && Floors[Room]){
         Finish[Room]=(Finish[Room]+1)%3; Paint(Floors[Room],(Studio?StudioFloor:Palette)[Finish[Room]]);
         for(auto* Wall : Walls[Room]){
             const bool FloorPiece=Studio && Wall->GetComponentLocation().Z<0;

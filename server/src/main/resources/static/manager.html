@@ -1,2 +1,49 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Отдел продаж · Обращения</title><link rel="stylesheet" href="/tour.css">
-<body class="manager"><header><a class="brand" href="/">Бюро показов</a><span>Отдел продаж</span></header><main class="desk"><h1>Обращения</h1><p id="stats"></p><div class="columns"><nav id="inbox" aria-label="Полученные обращения"></nav><article id="detail"><p>Выберите обращение, чтобы открыть сводку просмотра.</p></article></div><p role="status" id="feedback"></p></main><script type="module" src="/manager.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Обращения · Бюро показов</title>
+  <link rel="stylesheet" href="/bureau.css">
+  <link rel="stylesheet" href="/manager.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="line top">
+      <div class="identity"><a class="brand" href="/">Бюро показов</a><span>Отдел продаж</span></div>
+      <a class="pill" href="/">На главную <i aria-hidden="true">↗</i></a>
+    </div>
+    <div class="line heading">
+      <h1>Обращения</h1>
+      <div id="stats" role="group" aria-label="Статистика сеансов по квартирам"></div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="line toolbar">
+    <nav id="tabs" aria-label="Статус обращения"></nav>
+    <button id="refresh" class="outline">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 5v6h-6M20 11a8 8 0 1 0-1.6 6"/>
+      </svg>Обновить список
+    </button>
+  </div>
+  <div class="columns">
+    <section aria-label="Список обращений">
+      <div id="filters">
+        <input id="search" type="search" placeholder="Имя или номер" aria-label="Поиск по имени или номеру">
+        <select id="flat" aria-label="Квартира">
+          <option value="">Все квартиры</option><option value="K-12">К-12</option><option value="K-27">К-27</option>
+        </select>
+      </div>
+      <div id="inbox"></div>
+    </section>
+    <section aria-label="Карточка обращения">
+      <p id="feedback" role="status" aria-live="polite"></p>
+      <article id="detail">Загрузка обращений…</article>
+    </section>
+  </div>
+</main>
+<script type="module" src="/manager.js"></script>
+</body></html>

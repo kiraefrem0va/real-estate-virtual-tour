@@ -1,0 +1,23 @@
+Итоговая проверка, 14.12.2026
+Отдельная база PostgreSQL 18 в UTF-8, отдельный сервер на порту 18417.
+Java 21, компиляция javac и JUnit Platform с локальными библиотеками.
+ViewSummaryProceduralTest 10/10, ViewSummaryOopTest 12/12, CsvReviewTest 2/2.
+Проверка через Maven в автономном режиме ограничена неполным кэшем зависимостей.
+test_flow.py 21/21, studio.py — оба формата К-27, test_manager.py 16/16.
+04_example.sql — входы на 0 и 7 с, отделка на 9 с, END на 14 с, ROLLBACK.
+05_check_archive.sql — ограничения, архив, восстановление, комментарий, ROLLBACK.
+interior.csv препятствий 297 достижимых точек 4 из 4
+studio.csv препятствий 175 достижимых точек 5 из 5
+
+Повторная загрузка уровней при создании карт в UE 5.8 (MapsVerified.txt)
+Apartment_K12 | meshes=400 | lights=6 | zones=4
+Studio_K27 | meshes=605 | lights=10 | zones=5
+
+PICO 4, версия 0.1. На гарнитуре подтверждён просмотр обеих квартир.
+Выбор по направлению головы. Контроллеры в управлении не используются.
+Повторная сборка ARM64 из pico по инструкции, с локальным архивом загрузчика 1.1.54,
+проверена подпись v3 и выравнивание APK. Установленный экземпляр не заменялся.
+Тест модели на Mac:
+25868 triangles
+17640 triangles
+Both routes, finishes, dwell, lockout, focus PASS

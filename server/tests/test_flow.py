@@ -6,7 +6,8 @@ from urllib.parse import urlencode
 from uuid import uuid4
 from concurrent.futures import ThreadPoolExecutor
 
-BASE = 'http://127.0.0.1:8080/api/'
+import os
+BASE = 'http://127.0.0.1:' + str(int(os.getenv('TOUR_PORT','8080'))) + '/api/'
 count = 0
 
 

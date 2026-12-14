@@ -13,3 +13,12 @@ server/build/
 *.iml
 __pycache__/
 *.pyc
+
+# Локальные ярлыки macOS, сборки Android и ключи
+*.command
+pico/build/
+*.apk
+*.keystore
+*.p12
+*.jks
+local.properties
