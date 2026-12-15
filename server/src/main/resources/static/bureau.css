@@ -1,0 +1,17 @@
+/* Общий стиль витрины квартир и отдела продаж. */
+:root{color:#222;background:#171715;font:16px/1.45 "Helvetica Neue",Arial,sans-serif;--pad:clamp(20px,3.55vw,58px);--round:clamp(20px,2.7vw,43px);--line:#dededb}
+*{box-sizing:border-box}[hidden]{display:none!important}
+.brand{font-size:clamp(18px,1.65vw,27px);font-weight:600;letter-spacing:-.055em;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;justify-content:space-between;gap:18px;white-space:nowrap;background:white;color:#1b1b1a;border-radius:100px;padding:5px 5px 5px 19px;font-weight:500;letter-spacing:-.025em;font-size:15px}
+.pill i{display:grid;place-items:center;width:35px;height:35px;border-radius:100%;font-size:21px;font-style:normal;background:#20201e;color:white;transition:transform .2s}
+.pill:hover i{transform:rotate(12deg) scale(1.06)}
+h1,h2,h3{font-weight:450;line-height:1.04;letter-spacing:-.055em;text-wrap:balance}
+body,[data-flat="K-12"]{--paper:#fbf6ef;--accent:#a24429;--soft:#f4dfce;--ink:#39251c;--shadow:rgba(42,19,7,.90)}
+body.studio,[data-flat="K-27"]{--paper:#f0f6f4;--accent:#1f605f;--soft:#cfe4dc;--ink:#173941;--shadow:rgba(9,39,49,.92)}
+header .pill i{background:var(--accent);color:white}
+.pill:not(.dark){color:var(--ink)}
+@media(max-width:620px){
+  .pill{font-size:14px;gap:7px;padding-left:13px}
+  .pill i{width:30px;height:30px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}

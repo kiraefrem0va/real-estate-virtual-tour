@@ -50,6 +50,8 @@ private:
     UStaticMeshComponent* Block(FVector Center, FVector Size, FLinearColor Color);
     void Paint(UStaticMeshComponent* Part, FLinearColor Color);
     void BuildApartment();
+    bool BindEditorLevel();
+    void GenerateInterior(AActor* Scene);
     void Visit(int32 Index);
     void Act(int32 Action);
     void Event(const FString& Type, const FString& RoomId, const FString& FinishId);

@@ -25,12 +25,21 @@ public class SalesController {
         return transaction(db->Map.of("id",VisitService.submit(db,id,apt,sid,name.trim(),contact.trim())));
     }
     @GetMapping("/appeals")
-    public List<VisitService.Ticket> inbox() throws SQLException {return transaction(VisitService::inbox);}
+    public List<VisitService.Ticket> inbox(
+            @RequestParam(name="includeArchived",defaultValue="false") boolean includeArchived) throws SQLException {
+        return transaction(db->VisitService.inbox(db,includeArchived));
+    }
     @GetMapping("/appeals/{id}")
     public VisitService.Detail detail(@PathVariable("id") UUID id) throws SQLException {return transaction(db->VisitService.detail(db,id));}
-    @PostMapping("/appeals/{id}/take")
-    public VisitService.Detail take(@PathVariable("id") UUID id) throws SQLException {
-        return transaction(db->{update(db,"UPDATE appeal SET status='В работе' WHERE id=?",id);return VisitService.detail(db,id);});
+    @PostMapping("/appeals/{id}/{action}")
+    public VisitService.Detail change(@PathVariable("id") UUID id,@PathVariable("action") String action,
+            @RequestParam(name="revision",required=false) Long revision,
+            @RequestParam(name="comment",required=false) String comment) throws SQLException {
+        return transaction(db->VisitService.change(db,id,action,revision,comment));
+    }
+    @ExceptionHandler(VisitService.Conflict.class)
+    public ResponseEntity<?> conflict(VisitService.Conflict e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error",e.getMessage()));
     }
     @GetMapping("/statistics")
     public List<Map<String,Object>> stats() throws SQLException {

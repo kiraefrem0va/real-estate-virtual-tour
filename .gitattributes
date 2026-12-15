@@ -4,7 +4,6 @@
 *.png filter=lfs diff=lfs merge=lfs -text
 *.jpg filter=lfs diff=lfs merge=lfs -text
 
-*.command text eol=lf
 *.sh text eol=lf
 *.py text eol=lf
 server/mvnw text eol=lf
